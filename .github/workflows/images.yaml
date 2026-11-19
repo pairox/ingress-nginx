@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: fork-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
           bash build/build.sh
       - name: Build patched NGINX and all bundled modules
         id: nginx
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: images/nginx/rootfs
           push: true

@@ -43,4 +43,4 @@ jobs:
       - name: Build patched NGINX with AddressSanitizer
         run: docker build -f images/nginx/tests/Dockerfile -t nginx-security-test images/nginx
       - name: Exercise HTTP/2 and proxy handling under AddressSanitizer
-        run: docker run --rm --sysctl net.ipv6.conf.all.disable_ipv6=0 nginx-security-test h2.t h2_proxy.t h2_ssl.t t/harness.t
+        run: docker run --rm --sysctl net.ipv6.conf.all.disable_ipv6=0 nginx-security-test h2_keepalive.t h2_priority.t h2_proxy_request_buffering.t h2_proxy_ssl.t h2_ssl.t h2_request_body.t t/harness.t
