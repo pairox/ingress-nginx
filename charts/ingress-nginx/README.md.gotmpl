@@ -1,5 +1,5 @@
 {{ template "chart.header" . }}
-[ingress-nginx](https://github.com/kubernetes/ingress-nginx) Ingress controller for Kubernetes using NGINX as a reverse proxy and load balancer
+[ingress-nginx](https://github.com/pairox/ingress-nginx) Ingress controller for Kubernetes using NGINX as a reverse proxy and load balancer
 
 {{ template "chart.versionBadge" . }}{{ template "chart.typeBadge" . }}{{ template "chart.appVersionBadge" . }}
 
@@ -12,7 +12,7 @@ This chart bootstraps an ingress-nginx deployment on a [Kubernetes](http://kuber
 ## Get Repo Info
 
 ```console
-helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm repo add ingress-nginx https://raw.githubusercontent.com/pairox/ingress-nginx/gh-pages
 helm repo update
 ```
 

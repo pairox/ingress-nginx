@@ -24,7 +24,7 @@ OCI-адрес для поддерживающего OCI Helm provider: `oci://g
 
 В пользовательском values-файле проверьте `controller.image.*` и `controller.admissionWebhooks.patch.image.*`: явные старые registry/tag/digest перекрывают безопасные значения нового chart. Не переносите автоматически весь старый `helm get values --all`; не используйте `--reuse-values` для миграции. Terraform должен передавать только ваши пользовательские настройки.
 
-Для первого выпуска пакеты GHCR необходимо сделать публичными, чтобы кластеры скачивали их без `imagePullSecrets`. GitHub создаёт новые GHCR packages приватными по умолчанию. Публикуются `ingress-nginx/nginx`, `ingress-nginx/controller`, `ingress-nginx/controller-chroot`, `ingress-nginx/kube-webhook-certgen`, `ingress-nginx/charts/ingress-nginx` в namespace `pairox`. GitHub Pages не требуется: HTTP Helm repository работает через raw.githubusercontent.com и GitHub Releases.
+Перед первым использованием проверьте анонимное скачивание пакетов GHCR: кластеры должны скачивать их без `imagePullSecrets`. Если пакет оказался приватным, измените его visibility на Public в настройках GitHub Packages. Публикуются `ingress-nginx/nginx`, `ingress-nginx/controller`, `ingress-nginx/controller-chroot`, `ingress-nginx/kube-webhook-certgen`, `ingress-nginx/charts/ingress-nginx` в namespace `pairox`. GitHub Pages не требуется: HTTP Helm repository работает через raw.githubusercontent.com и GitHub Releases.
 
 ## Исправления HTTP/2
 

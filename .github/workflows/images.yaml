@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: fork-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
