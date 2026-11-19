@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   golangci:
+    if: github.repository == 'kubernetes/ingress-nginx'
     name: lint
     runs-on: ubuntu-latest
     steps:

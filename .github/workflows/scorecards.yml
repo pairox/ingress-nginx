@@ -14,6 +14,7 @@ permissions: read-all
 
 jobs:
   analysis:
+    if: github.repository == 'kubernetes/ingress-nginx'
     name: Scorecards analysis
     runs-on: ubuntu-latest
     permissions:

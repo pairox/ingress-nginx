@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   report:
+    if: github.repository == 'kubernetes/ingress-nginx'
     runs-on: ubuntu-latest
     steps:
       - uses: dorny/test-reporter@3d76b34a4535afbd0600d347b09a6ee5deb3ed7f # v2.6.0

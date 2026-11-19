@@ -7,6 +7,7 @@ on:
 
 jobs:
   add-to-project:
+    if: github.repository == 'kubernetes/ingress-nginx'
     name: Add issue to project
     runs-on: ubuntu-latest
     permissions:

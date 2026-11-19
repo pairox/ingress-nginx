@@ -1,3 +1,16 @@
+# ingress-nginx: поддерживаемый форк pairox
+
+Собственные образы и Helm chart, security backports и публикация через GitHub Actions.
+
+- [Установка, Terraform и порядок обновлений](docs/fork-maintenance.md)
+- Helm repository: `https://raw.githubusercontent.com/pairox/ingress-nginx/gh-pages`
+- OCI: `oci://ghcr.io/pairox/ingress-nginx/charts`
+- [Сборки и проверки](https://github.com/pairox/ingress-nginx/actions/workflows/images.yaml)
+
+Адреса пакетов начинают работать после первого успешного выпуска. Историческая документация upstream приведена ниже.
+
+---
+
 # Ingress NGINX Retirement
 
 ## Retiring
