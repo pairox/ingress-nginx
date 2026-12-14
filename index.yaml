@@ -3,6 +3,34 @@ entries:
   ingress-nginx:
   - annotations:
       artifacthub.io/changes: |
+        - Backport seven NGINX security fixes from 1.30.8 and 1.30.9
+        - Publish independently built controller and admission images
+      artifacthub.io/prerelease: "false"
+      org.opencontainers.image.source: https://github.com/pairox/ingress-nginx
+    apiVersion: v2
+    appVersion: 1.15.1-pairox.2
+    created: "2026-12-14T08:38:53.395789682Z"
+    description: Ingress controller for Kubernetes using NGINX as a reverse proxy
+      and load balancer
+    digest: 92ad01499693f5e870c1653a18b3b13a723cfb076b8173b79d9b2e2ede9d7a43
+    home: https://github.com/pairox/ingress-nginx
+    icon: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nginx_logo.svg/500px-Nginx_logo.svg.png
+    keywords:
+    - ingress
+    - nginx
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: pairox
+      url: https://github.com/pairox
+    name: ingress-nginx
+    sources:
+    - https://github.com/pairox/ingress-nginx
+    - https://github.com/kubernetes/ingress-nginx
+    urls:
+    - https://github.com/pairox/ingress-nginx/releases/download/helm-chart-4.15.3/ingress-nginx-4.15.3.tgz
+    version: 4.15.3
+  - annotations:
+      artifacthub.io/changes: |
         - Backport NGINX security fixes including CVE-2026-123633 and CVE-2026-123007
         - Publish independently built controller and admission images
       artifacthub.io/prerelease: "false"
@@ -29,4 +57,4 @@ entries:
     urls:
     - https://github.com/pairox/ingress-nginx/releases/download/helm-chart-4.15.2/ingress-nginx-4.15.2.tgz
     version: 4.15.2
-generated: "2026-11-19T10:30:04.118357097Z"
+generated: "2026-12-14T08:38:53.393134687Z"
