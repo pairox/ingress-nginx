@@ -11,7 +11,7 @@ resource "helm_release" "ingress-nginx" {
   name             = "ingress-nginx"
   repository       = "https://raw.githubusercontent.com/pairox/ingress-nginx/gh-pages"
   chart            = "ingress-nginx"
-  version          = "4.15.2"
+  version          = "4.15.3"
   namespace        = "ingress-nginx"
   create_namespace = true
   values           = [file("./modules/ingress-nginx/nginx_ingress_values.yaml")]
@@ -25,6 +25,10 @@ OCI-адрес для поддерживающего OCI Helm provider: `oci://g
 В пользовательском values-файле проверьте `controller.image.*` и `controller.admissionWebhooks.patch.image.*`: явные старые registry/tag/digest перекрывают безопасные значения нового chart. Не переносите автоматически весь старый `helm get values --all`; не используйте `--reuse-values` для миграции. Terraform должен передавать только ваши пользовательские настройки.
 
 Перед первым использованием проверьте анонимное скачивание пакетов GHCR: кластеры должны скачивать их без `imagePullSecrets`. Если пакет оказался приватным, измените его visibility на Public в настройках GitHub Packages. Публикуются `ingress-nginx/nginx`, `ingress-nginx/controller`, `ingress-nginx/controller-chroot`, `ingress-nginx/kube-webhook-certgen`, `ingress-nginx/charts/ingress-nginx` в namespace `pairox`. GitHub Pages не требуется: HTTP Helm repository работает через raw.githubusercontent.com и GitHub Releases.
+
+## Обновление 4.15.3
+
+Патчи 59–65 перенесены из [NGINX 1.30.8 и 1.30.9](https://github.com/nginx/nginx/compare/release-1.30.7...release-1.30.9). В заголовках патчей указаны исходные коммиты. Перенос охватывает обработку TLS, тела запроса, заголовков, имён файлов, QUIC и MP4. В 1.27.1 отсутствует ngx_event_openssl_cache.c, поэтому патч 63 содержит только изменения для существующих файлов. Модуль MP4 в рабочем образе остаётся выключенным.
 
 ## Исправления HTTP/2
 
