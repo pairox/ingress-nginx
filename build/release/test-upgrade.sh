@@ -3,7 +3,8 @@
 set -euo pipefail
 : "${CONTROLLER_IMAGE:?Set CONTROLLER_IMAGE to the candidate image}"
 : "${WEBHOOK_IMAGE:?Set WEBHOOK_IMAGE to the candidate certgen image}"
-cluster="ingress-upgrade-${GITHUB_RUN_ID:-$$}"
+baseline=${1:-upstream}
+cluster="ingress-upgrade-$baseline-${GITHUB_RUN_ID:-$$}"
 workspace=$(mktemp -d)
 export KUBECONFIG="$workspace/kubeconfig"
 cleanup() {
@@ -22,9 +23,19 @@ for image in "$CONTROLLER_IMAGE" "$WEBHOOK_IMAGE"; do
   docker pull "$image"
   kind load docker-image --name "$cluster" "$image"
 done
-# Install the same upstream chart version as the existing Terraform release.
-helm repo add upstream https://kubernetes.github.io/ingress-nginx
-helm upgrade --install ingress-nginx upstream/ingress-nginx --version 4.12.1 \
+case "$baseline" in
+  upstream)
+    helm repo add upstream https://kubernetes.github.io/ingress-nginx
+    chart=(upstream/ingress-nginx --version 4.12.1)
+    ;;
+  fork)
+    # Publication runs after this job, so the latest stable chart is the baseline.
+    helm repo add pairox https://raw.githubusercontent.com/pairox/ingress-nginx/gh-pages
+    chart=(pairox/ingress-nginx)
+    ;;
+  *) echo "Unknown baseline: $baseline" >&2; exit 1 ;;
+esac
+helm upgrade --install ingress-nginx "${chart[@]}" \
   --namespace ingress-nginx --create-namespace --wait --timeout 5m \
   --set controller.service.type=ClusterIP
 kubectl create deployment upgrade-backend --image=registry.k8s.io/e2e-test-images/agnhost:2.53 -- /agnhost netexec --http-port=8080
@@ -59,4 +70,4 @@ cmp "$workspace/service-uid" "$workspace/service-uid-after"
 kubectl -n ingress-nginx exec deployment/ingress-nginx-controller -- nginx -V
 helm rollback ingress-nginx 1 --namespace ingress-nginx --wait --timeout 5m
 check
-echo 'Upstream 4.12.1 -> fork: HTTP/1.1, HTTP/2, admission hooks, Service UID and rollback passed'
+echo "$baseline -> candidate: HTTP/1.1, HTTP/2, admission hooks, Service UID and rollback passed"

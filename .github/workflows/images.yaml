@@ -98,7 +98,8 @@ jobs:
           curl --fail --location --retry 3 https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64 --output /tmp/kind
           chmod +x /tmp/kind
           sudo mv /tmp/kind /usr/local/bin/kind
-          build/release/test-upgrade.sh
+          build/release/test-upgrade.sh upstream
+          build/release/test-upgrade.sh fork
   release:
     needs: [validate, build]
     uses: ./.github/workflows/chart.yaml
@@ -106,3 +107,10 @@ jobs:
       contents: write
       packages: write
     secrets: inherit
+
+  scan:
+    needs: release
+    uses: ./.github/workflows/vulnerability-scans.yaml
+    permissions:
+      contents: read
+      security-events: write

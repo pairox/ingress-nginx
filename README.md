@@ -7,7 +7,7 @@
 - OCI: `oci://ghcr.io/pairox/ingress-nginx/charts`
 - [Сборки и проверки](https://github.com/pairox/ingress-nginx/actions/workflows/images.yaml)
 
-Адреса пакетов начинают работать после первого успешного выпуска. Историческая документация upstream приведена ниже.
+В chart `4.15.4` контроллер `v1.15.1-pairox.3` собран с Go 1.26.12. Сохранены NGINX 1.27.1 и патчи из 4.15.3. Ниже приведена историческая документация upstream.
 
 ---
 

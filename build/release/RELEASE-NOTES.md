@@ -1,12 +1,12 @@
-Security maintenance release of the pairox ingress-nginx fork.
+## ingress-nginx 4.15.4
 
-- Based on upstream ingress-nginx controller v1.15.1 / chart 4.15.1.
-- Backports CVE-2026-132779 from NGINX 1.30.8 and CVE-2026-137663, CVE-2026-141128, CVE-2026-141132, CVE-2026-141133, CVE-2026-141135 and CVE-2026-141138 from 1.30.9.
-- Retains the NGINX security patch stack from chainguard-forks/ingress-nginx commit 29e7c87140a9d88ffd3cf26ff07852bb81dc0a4a, including CVE-2026-123633 and CVE-2026-123007.
-- Rebuilds NGINX 1.27.1 and every bundled module together; the HTTP/2 fix changes an internal struct. External dynamic modules must be rebuilt against the patched headers.
-- Publishes amd64/arm64 controller, chroot controller, NGINX base and admission helper images through GitHub Actions.
-- Pins the packaged Helm chart to the published multiarch image digests.
-- Keeps the chart name, release resource names, selectors, IngressClass and values structure.
+- Build the controller, chroot controller and admission certificate helper with Go 1.26.12. All three images use `v1.15.1-pairox.3` on amd64 and arm64.
+- Publish the NGINX base as `v2.2.10-pairox.3` with the same NGINX 1.27.1 source and security patches as chart 4.15.3.
+- Use the release Go toolchain for unit tests. Test TLS 1.3 connection reuse and request body handling under AddressSanitizer.
+- Check upgrades and rollbacks from upstream 4.12.1 and the previous stable fork release in separate kind clusters.
+- Scan the published controller image with Trivy after release and weekly.
+
+The packaged chart pins multiarch image digests. Chart templates and the values structure are unchanged. When upgrading from 4.15.3, check for custom image tags and digests that could override the new defaults.
 
 Helm repository: https://raw.githubusercontent.com/pairox/ingress-nginx/gh-pages
 

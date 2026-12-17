@@ -11,7 +11,7 @@ resource "helm_release" "ingress-nginx" {
   name             = "ingress-nginx"
   repository       = "https://raw.githubusercontent.com/pairox/ingress-nginx/gh-pages"
   chart            = "ingress-nginx"
-  version          = "4.15.3"
+  version          = "4.15.4"
   namespace        = "ingress-nginx"
   create_namespace = true
   values           = [file("./modules/ingress-nginx/nginx_ingress_values.yaml")]
@@ -25,6 +25,12 @@ OCI-адрес для поддерживающего OCI Helm provider: `oci://g
 В пользовательском values-файле проверьте `controller.image.*` и `controller.admissionWebhooks.patch.image.*`: явные старые registry/tag/digest перекрывают безопасные значения нового chart. Не переносите автоматически весь старый `helm get values --all`; не используйте `--reuse-values` для миграции. Terraform должен передавать только ваши пользовательские настройки.
 
 Перед первым использованием проверьте анонимное скачивание пакетов GHCR: кластеры должны скачивать их без `imagePullSecrets`. Если пакет оказался приватным, измените его visibility на Public в настройках GitHub Packages. Публикуются `ingress-nginx/nginx`, `ingress-nginx/controller`, `ingress-nginx/controller-chroot`, `ingress-nginx/kube-webhook-certgen`, `ingress-nginx/charts/ingress-nginx` в namespace `pairox`. GitHub Pages не требуется: HTTP Helm repository работает через raw.githubusercontent.com и GitHub Releases.
+
+## Обновление 4.15.4
+
+Контроллер, controller-chroot и kube-webhook-certgen получили тег `v1.15.1-pairox.3`. Для сборки и Go-тестов используется Go 1.26.12. Базовый образ NGINX получил тег `v2.2.10-pairox.3`. Версия NGINX 1.27.1 и набор патчей из 4.15.3 сохранены.
+
+При переходе с 4.15.3 достаточно обновить версию chart, если в пользовательских values нет переопределений образов. Шаблоны ресурсов и структура values остались прежними.
 
 ## Обновление 4.15.3
 
@@ -47,9 +53,10 @@ OCI-адрес для поддерживающего OCI Helm provider: `oci://g
 
 1. Изменить патчи/зависимости, обновить `TAG`, `images/nginx/TAG`, `NGINX_BASE`, `Chart.yaml`, image tags в `values.yaml` и release notes. Версии опубликованных релизов не переиспользовать.
 2. Push в `main` запускает сборку на нативных amd64 и arm64 runners.
-3. CI проверяет Helm templates, upstream unit tests, Go tests и HTTP/2 на NGINX с AddressSanitizer.
-4. На amd64 создаётся отдельный kind-кластер: установка upstream 4.12.1, HTTP/1.1 и HTTP/2 запросы, upgrade на новый образ, проверка Service UID и rollback. Кластер удаляется при любом результате.
+3. CI проверяет Helm templates, upstream unit tests, версию Go и Go-тесты. Под AddressSanitizer проверяются HTTP/2, повторные запросы по одному соединению TLS 1.3 и обработка тела запроса.
+4. На amd64 CI проверяет обновление с upstream 4.12.1 и с последнего стабильного chart форка. Для каждого сценария создаётся отдельный kind-кластер. CI проверяет HTTP/1.1 и HTTP/2 до обновления, после него и после отката, а также сохранение UID сервиса при обновлении.
 5. Только после успешных проверок публикуются version tags, multiarch manifests, chart с digest pinning, GitHub Release и `gh-pages/index.yaml`.
-6. Обновления рабочих проектов выполняются отдельно после проверки их values. Эти проверки не гарантируют отсутствие всех CVE или совместимость с любыми конфигурациями.
+6. После публикации Trivy сканирует образ контроллера в GHCR и отправляет отчёт в GitHub Code Scanning. Проверка также запускается по понедельникам и вручную для последнего релиза.
+7. Обновления рабочих проектов выполняются отдельно после проверки их values. Эти проверки не гарантируют отсутствие всех CVE или совместимость с любыми конфигурациями.
 
 Обычный новый push не должен перезаписывать уже выпущенную версию. Для повторной публикации незавершённого выпуска используйте тот же исходный коммит; для новых исходников увеличивайте версии.

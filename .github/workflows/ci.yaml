@@ -36,7 +36,14 @@ jobs:
           go-version-file: go.mod
       # Upstream unit tests require etcd, kube-apiserver, writable /etc paths
       # and isolated privileged ports. Keep their pinned upstream test runner.
-      - run: make test
+      - name: Run unit tests with the release Go toolchain
+        run: |
+          version=$(cat GOLANG_VERSION)
+          test "$(go env GOVERSION)" = "go$version"
+          for module in go.mod images/kube-webhook-certgen/rootfs/go.mod; do
+            grep -Fx "go $version" "$module"
+          done
+          DOCKER_OPTS="-e GOTOOLCHAIN=go$version" make test
   nginx-security:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -44,5 +51,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Build patched NGINX with AddressSanitizer
         run: docker build -f images/nginx/tests/Dockerfile -t nginx-security-test images/nginx
-      - name: Exercise HTTP/2 and proxy handling under AddressSanitizer
-        run: docker run --rm --sysctl net.ipv6.conf.all.disable_ipv6=0 nginx-security-test h2_keepalive.t h2_priority.t h2_proxy_request_buffering.t h2_proxy_ssl.t h2_ssl.t h2_request_body.t t/harness.t
+      - name: Exercise HTTP/2, request bodies and TLS 1.3 keepalive under AddressSanitizer
+        run: >-
+          docker run --rm --sysctl net.ipv6.conf.all.disable_ipv6=0 nginx-security-test
+          h2_keepalive.t h2_priority.t h2_proxy_request_buffering.t h2_proxy_ssl.t
+          h2_ssl.t h2_request_body.t body.t body_chunked.t t/tls_keepalive.t t/harness.t
